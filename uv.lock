@@ -1350,6 +1350,7 @@ dependencies = [
     { name = "langchain-google-vertexai", version = "3.2.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "langchain-google-vertexai", version = "3.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "langchain-ollama" },
+    { name = "ollama" },
     { name = "python-dotenv" },
 ]
 
@@ -1363,6 +1364,7 @@ requires-dist = [
     { name = "langchain-google-genai", specifier = ">=4.4.3" },
     { name = "langchain-google-vertexai", specifier = ">=3.2.5" },
     { name = "langchain-ollama", specifier = ">=1.1.0" },
+    { name = "ollama", specifier = ">=0.6.3" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
 ]
 

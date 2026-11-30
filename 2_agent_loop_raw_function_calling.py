@@ -8,6 +8,7 @@ from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
 from langsmith import traceable
 
+import ollama
 
 MAX_ITERATIONS = 10
 MODEL = "qwen3:1.7b"
@@ -42,19 +43,20 @@ def ollama_chat_traced(messages):
 
 @traceable(name="LangChain Agent Loop")
 def run_agent(question: str):
-    tools = [get_product_price, apply_discount]
-    tool_dict = {t.name: t for t in tools}
     
-    llm = init_chat_model(f"ollama:{MODEL}", temprature=0)
-    #llm = init_chat_model(f"google_genai:gemini-4-hydrogen")
-    llm_with_tools = llm.bind_tools(tools)
+    tool_dict = {
+        "get_product_price": get_product_price,
+        "apply_discount": apply_discount,
+    }
+    
     
     print(f"Question: {question}")
     print("=" * 60)
     
     messages = [
-        SystemMessage(
-            content=(
+        {
+            "role": "system",
+            "content":(
                 "You are a helpful shopping assistant."
                 "You have access to a product catalog tool"
                 "and a discount tool. \n\n"
@@ -70,13 +72,16 @@ def run_agent(question: str):
                 "ask them which tier to use - do NOT assume one."
     
             )
-        ),
-        HumanMessage(content=question),
+        },
+        {"role": "user", "content":question},
     ]
     
     for iteration in range (1, MAX_ITERATIONS + 1):
         print(f"\n--- Iteration {iteration} ---")
-        ai_message = llm_with_tools.invoke(messages)
+        
+        response = ollama_chat_traced(messages=messages)
+        
+        ai_message =  response.message
         
         tool_calls = ai_message.tool_calls
         
