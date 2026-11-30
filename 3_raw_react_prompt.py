@@ -5,7 +5,7 @@ from langsmith import traceable
 
 import ollama
 
-
+import inspect
 
 
 
@@ -31,48 +31,25 @@ def apply_discount(price:float, discount_tier: str) -> float:
     return round(price * (1 - discount / 100), 2)
 
 
+tools = {
+        "get_product_price": get_product_price,
+        "apply_discount":    apply_discount,
+    }
 
-# Difference 2: Without @tool, we must MANUALLY define the JSON schema for each function.
-# This is exactly what LangChains's @tool decorator generates automatically
-# from the function's type hints and docstring
-tools_for_llm = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_product_price",
-            "description": "Look up the price of a product in the catalog.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "product": {
-                        "type": "string",
-                        "description": "The product name, e.g. 'laptop', 'headphones', 'keyboard'",
-                    },
-                },
-                "required": ["product"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "apply_discount",
-            "description": "Apply a discount tier to a price and return the final price. Available tiers: bronze, silver, gold.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "price": {"type": "number", "description": "The original price"},
-                    "discount_tier": {
-                        "type": "string",
-                        "description": "The discount tier: 'bronze', 'silver', or 'gold'",
-                    },
-                },
-                "required": ["price", "discount_tier"],
-            },
-        },
-    },
-]
 
+
+def get_tool_descriptions(tools_dict):
+    descriptions = []
+    for tool_name, tool_function in tools_dict.items():
+        original_function = getattr(tool_function, "__wrapped__", tool_function)
+        signature = inspect.signature(original_function)
+        docstring = inspect.getdoc(tool_function) or ""
+        descriptions.append(f"{tool_name}{signature} - {docstring}")
+    return "\n".join(descriptions)
+        
+        
+tool_descriptions = get_tool_descriptions(tools)
+tools_names = ", ".join(tools.keys())
 
 
 @traceable(name="Ollama chat", run_type="llm")
