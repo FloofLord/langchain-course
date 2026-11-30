@@ -1,11 +1,6 @@
 from dotenv import load_dotenv
 load_dotenv()
 
-from langchain.chat_models import init_chat_model
-from langchain.tools import tool
-
-from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
-
 from langsmith import traceable
 
 import ollama
@@ -13,7 +8,7 @@ import ollama
 MAX_ITERATIONS = 10
 MODEL = "qwen3:1.7b"
 
-@tool
+@traceable(run_type="tool")
 def get_product_price(product:str) -> float:
     """Look up the price of a product in the catalog. """
     print(f"   >> Executing get_product_price(product='{product}')")
@@ -21,7 +16,7 @@ def get_product_price(product:str) -> float:
     return prices.get(product, 0)
 
 
-@tool
+@traceable(run_type="tool")
 def apply_discount(price:float, discount_tier: str) -> float:
     """Apply discount tier to a price and return the final price.
         Available tiers: bronze, silver, gold"""
@@ -30,6 +25,17 @@ def apply_discount(price:float, discount_tier: str) -> float:
     discount_percentages = {"bronze":5, "silver":12, "gold":23}
     discount =  discount_percentages.get(discount_tier,0)
     return round(price * (1 - discount / 100), 2)
+
+
+
+# Difference 2: Without @tool, we must MANUALLY define the JSON schema for each function.
+# This is exactly what LangChains's @tool decorator generates automatically
+# from the function's type hints and docstring
+
+
+
+
+
 
 
 @traceable(name="Ollama chat", run_type="llm")
